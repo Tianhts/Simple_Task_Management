@@ -1,0 +1,24 @@
+Project moonlay_task_management {
+  database_type: 'PostgreSQL'
+}
+
+Table users {
+  id integer [pk, increment]
+  name varchar(100) [not null]
+  email varchar(100) [not null, unique]
+  password_hash varchar(255) [not null]
+  created_at timestamp [note: 'Waktu UTC saat akun dibuat, diisi oleh ORM']
+}
+
+Table tasks {
+  id integer [pk, increment]
+  title varchar(200) [not null]
+  description text
+  status varchar(50) [not null, note: 'Todo, In Progress, atau Done. ORM mengisi Todo secara default.']
+  deadline date
+  assignee_id integer [note: 'Opsional. Satu pengguna dapat menjadi assignee untuk banyak task.']
+  created_at timestamp [note: 'Waktu UTC saat task dibuat, diisi oleh ORM']
+  updated_at timestamp [note: 'Waktu UTC saat task dibuat atau diperbarui, diisi oleh ORM']
+}
+
+Ref: tasks.assignee_id > users.id
