@@ -1,16 +1,21 @@
 # Environment & Secrets
 .env
+.env.*
 *.env
+!.env.example
 
 # Python (Backend)
 backend/venv/
-backend/__pycache__/
+backend/.venv/
+__pycache__/
+.pytest_cache/
 *.pyc
 
 # Node.js / Next.js (Frontend)
 frontend/node_modules/
 frontend/.next/
 frontend/out/
+frontend/*.tsbuildinfo
 
 # IDE & OS
 .vscode/
