@@ -1,28 +1,43 @@
 import os
-from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from pathlib import Path
+
 from dotenv import load_dotenv
+from sqlalchemy import create_engine, event, make_url
+from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.pool import StaticPool
 
-load_dotenv()
+load_dotenv(Path(__file__).with_name(".env"))
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+database_url = os.getenv("DATABASE_URL", "").strip()
+if not database_url:
+    raise RuntimeError("Set DATABASE_URL in backend/.env or the process environment.")
 
-# Menggunakan driver psycopg2 secara eksplisit
-if DATABASE_URL:
-    if DATABASE_URL.startswith("postgres://"):
-        DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg2://", 1)
-    elif DATABASE_URL.startswith("postgresql://"):
-        DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
+url = make_url(database_url)
+if url.drivername in {"postgres", "postgresql"}:
+    url = url.set(drivername="postgresql+psycopg2")
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+engine_options = {"pool_pre_ping": True}
+if url.get_backend_name() == "sqlite":
+    engine_options["connect_args"] = {"check_same_thread": False}
+    if url.database in (None, "", ":memory:"):
+        engine_options["poolclass"] = StaticPool
+
+engine = create_engine(url, **engine_options)
+SessionLocal = sessionmaker(autoflush=False, bind=engine)
 
 Base = declarative_base()
 
+
+if url.get_backend_name() == "sqlite":
+    @event.listens_for(engine, "connect")
+    def enable_sqlite_foreign_keys(connection, _record):
+        cursor = connection.cursor()
+        try:
+            cursor.execute("PRAGMA foreign_keys=ON")
+        finally:
+            cursor.close()
+
+
 def get_db():
-    db = SessionLocal()
-    try:
+    with SessionLocal() as db:
         yield db
-    finally:
-        db.close()

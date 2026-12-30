@@ -1,62 +1,83 @@
-from pydantic import BaseModel, EmailStr
-from typing import Optional, List
 from datetime import date, datetime
+from typing import Annotated, Literal
 
-# User Schemas
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
+from typing_extensions import TypedDict
+
+
+TaskStatus = Literal["Todo", "In Progress", "Done"]
+TaskTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+AssigneeId = Annotated[int, Field(gt=0, le=2147483647)]
+
+
 class UserBase(BaseModel):
     name: str
-    email: EmailStr
+    email: Annotated[EmailStr, Field(max_length=100)]
+
 
 class UserCreate(UserBase):
-    password: str
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    password: Annotated[str, Field(min_length=8)]
+
+    @field_validator("password")
+    @classmethod
+    def check_password_length(cls, password: str) -> str:
+        if len(password.encode()) > 72:
+            raise ValueError("Password maksimal 72 byte")
+        return password
+
 
 class UserResponse(UserBase):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     created_at: datetime
 
-    class Config:
-        from_attributes = True
 
-# Task Schemas
-class TaskBase(BaseModel):
+class TaskCreate(BaseModel):
+    title: TaskTitle
+    description: str | None = None
+    status: TaskStatus = "Todo"
+    deadline: date | None = None
+    assignee_id: AssigneeId | None = None
+
+
+class TaskUpdate(TypedDict, total=False):
+    title: TaskTitle
+    description: str | None
+    status: TaskStatus
+    deadline: date | None
+    assignee_id: AssigneeId | None
+
+
+class TaskResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
     title: str
-    description: Optional[str] = None
-    status: str = "Todo" 
-    deadline: Optional[date] = None
-    assignee_id: Optional[int] = None
-
-class TaskCreate(TaskBase):
-    pass
-
-class TaskUpdate(BaseModel):
-    title: Optional[str] = None
-    description: Optional[str] = None
-    status: Optional[str] = None
-    deadline: Optional[date] = None
-    assignee_id: Optional[int] = None
-
-class TaskResponse(TaskBase):
-    id: int
+    description: str | None
+    status: str
+    deadline: date | None
+    assignee_id: int | None
     created_at: datetime
-    updated_at: Optional[datetime] = None
-    assignee: Optional[UserResponse] = None
+    updated_at: datetime | None
+    assignee: UserResponse | None
 
-    class Config:
-        from_attributes = True
 
-# Auth & Token Schemas
 class Token(BaseModel):
     access_token: str
     token_type: str
     user: UserResponse
 
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
 
-# Chatbot Schema
+
 class ChatRequest(BaseModel):
-    message: str
+    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
 
 class ChatResponse(BaseModel):
     reply: str
