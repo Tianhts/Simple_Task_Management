@@ -199,7 +199,7 @@ Hasil berikut berlaku pada hari seeding untuk database demo baru, sebelum tugas 
 | Pertanyaan | Data yang semestinya muncul |
 | --- | --- |
 | “Tampilkan semua task yang statusnya belum selesai.” | **Integrasi Endpoint CRUD Task** (`In Progress`) dan **Pengujian Fitur AI Chatbot** (`Todo`). |
-| “Berapa jumlah task yang sudah selesai?” | **1 dari 3 tugas**, yaitu **Desain Arsitektur Database**. |
+| “Berapa jumlah task yang sudah selesai?” | **1 dari 3 tugas** berstatus `Done`. |
 | “Tugas apa saja yang deadlinenya hari ini?” | **Integrasi Endpoint CRUD Task**, karena seeder mengatur deadline-nya ke tanggal seeding. |
 | “Siapa assignee dari task Integrasi Endpoint CRUD Task?” | **Arka Demo**. Gunakan judul tugas lengkap agar mode lokal dapat mencocokkannya. |
 

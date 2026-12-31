@@ -1,7 +1,7 @@
 import json
 import logging
 import re
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import date
@@ -64,11 +64,11 @@ def answer_task_question(user_message: str, db: Session) -> str:
     return answer_from_tasks(user_message, tasks, today)
 
 
-def stream_task_question(user_message: str, db: Session) -> Iterator[dict[str, str]]:
+def stream_task_question(user_message: str, db: Session) -> Generator[dict[str, str], None, None]:
     return _stream_answer(user_message, _read_tasks(db), date.today())
 
 
-def _stream_answer(message: str, tasks: list[TaskSnapshot], today: date) -> Iterator[dict[str, str]]:
+def _stream_answer(message: str, tasks: list[TaskSnapshot], today: date) -> Generator[dict[str, str], None, None]:
     if settings.gemini_api_key:
         sent_text = False
         leading_whitespace = ""
