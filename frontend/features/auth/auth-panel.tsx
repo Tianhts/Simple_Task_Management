@@ -107,11 +107,14 @@ export function LoginForm({
         </div>
         {error && <AuthAlert message={error} />}
         <div role="group" aria-label="Akun demo" className="flex flex-wrap gap-2">
-          <button type="button" disabled={pending} onClick={() => onFillDemo('septian')} className="app-button bg-accent-soft text-accent-strong hover:bg-emerald-100">
+          <button type="button" disabled={pending} onClick={() => onFillDemo('arka')} className="app-button bg-accent-soft text-accent-strong hover:bg-emerald-100">
             Isi akun demo
           </button>
           <button type="button" disabled={pending} onClick={() => onFillDemo('admin')} className="app-button border-field-line text-ink hover:bg-canvas">
             Akun admin demo
+          </button>
+          <button type="button" disabled={pending} onClick={() => onFillDemo('nara')} className="app-button border-field-line text-ink hover:bg-canvas">
+            Akun Nara demo
           </button>
         </div>
       </form>

@@ -24,6 +24,7 @@ export function TaskDashboard() {
   const [taskError, setTaskError] = useState('');
   const [pending, setPending] = useState(false);
   const actionInProgress = useRef(false);
+  const chatExampleTask = board.tasks.find((task) => task.assignee) ?? board.tasks[0];
 
   function openEditor(task: Task | null) {
     if (board.loading || actionInProgress.current) return;
@@ -131,7 +132,7 @@ export function TaskDashboard() {
           onClose={() => setEditor(null)}
         />
       )}
-      <ChatWidget />
+      <ChatWidget isSignedIn={Boolean(auth.session)} exampleTaskTitle={chatExampleTask?.title} />
     </div>
   );
 }

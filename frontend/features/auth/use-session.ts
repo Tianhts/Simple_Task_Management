@@ -6,8 +6,9 @@ const tokenKey = 'moonlay_token';
 const userKey = 'moonlay_user';
 const sessionEvent = 'moonlay-session-change';
 const demoEmails = {
-  septian: 'septian@moonlay.com',
+  arka: 'arka-57@example.com',
   admin: 'admin@moonlay.com',
+  nara: 'nara-84@example.com',
 };
 export type DemoAccount = keyof typeof demoEmails;
 

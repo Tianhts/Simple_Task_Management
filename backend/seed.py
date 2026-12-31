@@ -14,15 +14,15 @@ def seed_data():
             print("Database sudah memiliki pengguna. Data demo dilewati.")
             return
 
-        septian, elisabeth, developer = [
+        arka, nara, developer = [
             User(name=name, email=email, password_hash=get_password_hash("password123"))
             for name, email in [
-                ("Septian Hutasoit", "septian@moonlay.com"),
-                ("Elisabeth Sihombing", "elisabeth@moonlay.com"),
+                ("Arka Demo", "arka-57@example.com"),
+                ("Nara Demo", "nara-84@example.com"),
                 ("Developer Moonlay", "admin@moonlay.com"),
             ]
         ]
-        db.add_all([septian, elisabeth, developer])
+        db.add_all([arka, nara, developer])
 
         today = date.today()
         db.add_all([
@@ -31,21 +31,21 @@ def seed_data():
                 description="Membuat skema ERD untuk tabel users dan tasks",
                 status="Done",
                 deadline=today - timedelta(days=1),
-                assignee=septian,
+                assignee=arka,
             ),
             Task(
                 title="Integrasi Endpoint CRUD Task",
                 description="Menghubungkan frontend Next.js dengan API FastAPI",
                 status="In Progress",
                 deadline=today,
-                assignee=septian,
+                assignee=arka,
             ),
             Task(
                 title="Pengujian Fitur AI Chatbot",
                 description="Uji respons untuk task yang belum selesai dan task hari ini",
                 status="Todo",
                 deadline=today + timedelta(days=2),
-                assignee=elisabeth,
+                assignee=nara,
             ),
         ])
     print("Data demo berhasil disimpan.")

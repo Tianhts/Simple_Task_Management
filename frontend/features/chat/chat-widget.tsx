@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Bot, CalendarDays, CircleCheck, ListTodo, Send, Sparkles, Square, UserRound, X,
+  CalendarDays, CircleCheck, ListTodo, Send, Sparkles, Square, UserRound, X,
 } from 'lucide-react';
+import { ChatGuide, GuideAvatar } from './chat-guide';
 import { streamChatAnswer, takeChatWords, type ChatSource } from './chat-stream';
 
 interface AssistantReply {
@@ -18,6 +19,7 @@ const prompts = [
   { label: 'Task belum selesai', text: 'Tampilkan semua task yang statusnya belum selesai.', icon: ListTodo },
   { label: 'Jumlah task selesai', text: 'Berapa jumlah task yang sudah selesai?', icon: CircleCheck },
   { label: 'Deadline hari ini', text: 'Tugas apa saja yang deadlinenya hari ini?', icon: CalendarDays },
+  { label: 'Siapa assignee?', text: null, icon: UserRound },
 ];
 
 const sourceLabels = { gemini: 'Gemini', local: 'Mode lokal' } as const;
@@ -28,26 +30,32 @@ function ReplyBubble({ reply, active }: { reply: AssistantReply; active: boolean
 
   return (
     <div className="flex min-w-0 items-start gap-2">
-      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-strong">
-        <Bot size={17} aria-hidden="true" />
-      </span>
-      <div className="min-w-0 max-w-[calc(100%_-_2.5rem)]">
-        {reply.source && (
-          <span className={`mb-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${reply.source === 'gemini'
-            ? 'bg-violet-100 text-violet-800'
-            : 'bg-accent-soft text-accent-strong'
-          }`}>
-            <Sparkles size={11} aria-hidden="true" />
-            {sourceLabels[reply.source]}
-          </span>
-        )}
+      <GuideAvatar size={32} />
+      <div className="min-w-0">
+        <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-semibold text-ink">Hola</span>
+          {reply.source && (
+            <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${reply.source === 'gemini'
+              ? 'border-accent/15 bg-accent-soft text-accent-strong'
+              : 'border-line bg-surface text-muted'
+            }`}>
+              {reply.source === 'gemini' && <Sparkles size={11} aria-hidden="true" />}
+              {sourceLabels[reply.source]}
+            </span>
+          )}
+        </div>
         {visibleText && (
-          <p className="whitespace-pre-wrap wrap-break-word rounded-2xl rounded-tl-md border border-line bg-surface px-3 py-2.5 text-sm leading-relaxed text-ink">
-            {visibleText}<span className="ml-1 inline-block" aria-hidden="true">✨</span>{trailingWhitespace}
+          <p className="rounded-2xl rounded-tl-md border border-line bg-surface px-3 py-2.5 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap text-ink shadow-xs">
+            {visibleText}{!reply.notice && (
+              <span
+                className={`ml-1 inline-block${active ? ' motion-safe:animate-pulse' : ''}`}
+                aria-hidden="true"
+              >✨</span>
+            )}{trailingWhitespace}
           </p>
         )}
         {active && !visibleText && (
-          <div className="flex items-center gap-2 rounded-2xl rounded-tl-md border border-line bg-surface px-3 py-2.5 text-sm text-muted">
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl rounded-tl-md border border-line bg-surface px-3 py-2.5 text-sm text-muted">
             <span aria-hidden="true" className="motion-safe:animate-pulse">💭</span>
             Menyiapkan jawaban
             <span aria-hidden="true" className="flex items-center gap-0.5">
@@ -67,7 +75,12 @@ function ReplyBubble({ reply, active }: { reply: AssistantReply; active: boolean
   );
 }
 
-export function ChatWidget() {
+interface ChatWidgetProps {
+  isSignedIn: boolean;
+  exampleTaskTitle?: string;
+}
+
+export function ChatWidget({ isSignedIn, exampleTaskTitle }: ChatWidgetProps) {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState('');
@@ -99,7 +112,7 @@ export function ChatWidget() {
 
   useEffect(() => {
     const scroll = scrollRef.current;
-    if (scroll && scrollToLatest.current) scroll.scrollTop = scroll.scrollHeight;
+    if (scroll && scrollToLatest.current) scroll.scrollTop = messages.length ? scroll.scrollHeight : 0;
   }, [isChatOpen, messages]);
 
   useEffect(() => () => {
@@ -111,6 +124,13 @@ export function ChatWidget() {
   function closeChat() {
     restoreLauncherFocus.current = true;
     setIsChatOpen(false);
+  }
+
+  function fillAssigneeQuestion() {
+    setChatInput(exampleTaskTitle
+      ? `Siapa assignee dari task “${exampleTaskTitle.replace(/\s+/g, ' ')}”?`
+      : 'Siapa assignee dari task ');
+    inputRef.current?.focus();
   }
 
   function updateReply(id: number, update: (reply: AssistantReply) => AssistantReply) {
@@ -208,11 +228,10 @@ export function ChatWidget() {
             scrollToLatest.current = true;
             setIsChatOpen(true);
           }}
-          className="flex min-h-12 items-center gap-2.5 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-12px_#115e59] hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:transition-colors max-[400px]:size-12 max-[400px]:justify-center max-[400px]:p-0"
+          className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full border border-accent-strong bg-accent-strong py-1.5 pr-4 pl-1.5 text-sm font-semibold text-white shadow-[0_12px_24px_-12px_#115e59] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:transition-colors max-[400px]:size-12 max-[400px]:justify-center max-[400px]:p-0"
         >
-          <Bot size={19} aria-hidden="true" />
-          <span className="max-[400px]:sr-only">Tanya AI Task</span>
-          <Sparkles size={15} aria-hidden="true" className="text-emerald-200 max-[400px]:hidden" />
+          <GuideAvatar size={34} className="rounded-full bg-surface p-0.5" />
+          <span className="max-[400px]:sr-only">Tanya Hola</span>
         </button>
       ) : (
         <section
@@ -224,16 +243,17 @@ export function ChatWidget() {
           }}
           className="flex h-[min(580px,calc(100dvh_-_2rem))] w-[min(410px,calc(100vw_-_2rem))] flex-col overflow-hidden rounded-3xl border border-line bg-surface text-ink shadow-[0_24px_64px_-24px_#17223066] outline-none"
         >
-          <header className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-4 py-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-strong">
-              <Bot size={21} aria-hidden="true" />
-            </span>
-            <h2 id="task-chat-heading" className="flex-1 text-base font-bold">AI Task Assistant</h2>
+          <header className="flex shrink-0 items-center gap-3 border-b border-line bg-linear-to-r from-accent-soft to-surface px-3.5 py-2.5 sm:px-4">
+            <GuideAvatar size={42} className="rounded-2xl border border-line bg-surface p-0.5" />
+            <div className="min-w-0 flex-1">
+              <h2 id="task-chat-heading" className="text-base leading-tight font-semibold tracking-tight text-ink">Hola</h2>
+              <p className="mt-0.5 text-xs leading-tight text-muted">AI Task Assistant</p>
+            </div>
             <button
               type="button"
-              aria-label="Tutup AI Task Assistant"
+              aria-label="Tutup Hola"
               onClick={closeChat}
-              className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-accent-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-line bg-surface text-muted hover:border-accent hover:text-accent-strong focus-visible:outline-2 focus-visible:outline-accent"
             >
               <X size={19} aria-hidden="true" />
             </button>
@@ -245,45 +265,33 @@ export function ChatWidget() {
               const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
               scrollToLatest.current = scrollHeight - clientHeight - scrollTop < 24;
             }}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-canvas px-3.5 py-4 sm:px-4"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-canvas px-3 py-3 sm:px-4 sm:py-4"
           >
-            <div className="mb-5">
-              <p className="mb-3 text-sm leading-relaxed text-muted">
-                Tanyakan status, deadline, atau siapa yang mengerjakan tugas di dashboard.
-              </p>
-              <div role="group" aria-label="Contoh pertanyaan" className="grid grid-cols-2 gap-1.5">
-                {prompts.map(({ label, text, icon: Icon }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => void sendChat(text)}
-                    disabled={isBusy}
-                    className="flex min-h-9 min-w-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1.5 text-left text-xs font-semibold text-ink hover:border-accent hover:text-accent-strong focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
-                  >
-                    <Icon size={14} className="shrink-0 text-accent" aria-hidden="true" />
-                    {label}
-                  </button>
-                ))}
+            {messages.length === 0 && (
+              <ChatGuide isSignedIn={isSignedIn} exampleTaskTitle={exampleTaskTitle} />
+            )}
+            <div role="group" aria-label="Contoh pertanyaan" className="mb-4 grid grid-cols-2 gap-2">
+              {prompts.map(({ label, text, icon: Icon }) => (
                 <button
+                  key={label}
                   type="button"
+                  onClick={() => text === null ? fillAssigneeQuestion() : void sendChat(text)}
                   disabled={isBusy}
-                  onClick={() => {
-                    setChatInput('Siapa assignee dari task ');
-                    inputRef.current?.focus();
-                  }}
-                  className="flex min-h-9 min-w-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1.5 text-left text-xs font-semibold text-ink hover:border-accent hover:text-accent-strong focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
+                  className="flex min-h-11 min-w-0 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-1.5 text-left text-xs leading-tight font-medium text-ink hover:border-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50"
                 >
-                  <UserRound size={14} className="shrink-0 text-accent" aria-hidden="true" />
-                  Siapa assignee?
+                  <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-strong" aria-hidden="true">
+                    <Icon size={14} />
+                  </span>
+                  {label}
                 </button>
-              </div>
+              ))}
             </div>
 
             <div role="log" aria-live="off" aria-label="Percakapan" className="space-y-3">
               {messages.map((message) => (
                 message.sender === 'user' ? (
                   <div key={message.id} className="flex justify-end">
-                    <p className="max-w-[85%] whitespace-pre-wrap wrap-break-word rounded-2xl rounded-tr-md bg-accent-strong px-3 py-2.5 text-sm leading-relaxed text-white">
+                    <p className="max-w-[85%] rounded-2xl rounded-tr-md bg-accent-strong px-3 py-2.5 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap text-white">
                       {message.text}
                     </p>
                   </div>
@@ -300,17 +308,17 @@ export function ChatWidget() {
               event.preventDefault();
               void sendChat();
             }}
-            className="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-3.5 py-3"
+            className="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-3 py-2.5 sm:px-4"
           >
             <input
               ref={inputRef}
               type="text"
               aria-label="Pertanyaan seputar task"
               maxLength={2000}
-              placeholder="Ketik pertanyaan seputar task..."
+              placeholder="Tanyakan tentang task…"
               value={chatInput}
               onChange={(event) => setChatInput(event.target.value)}
-              className="min-h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-2 focus:outline-accent"
+              className="app-field flex-1 bg-canvas placeholder:text-muted focus:border-accent"
             />
             {isBusy ? (
               <button
@@ -318,7 +326,7 @@ export function ChatWidget() {
                 aria-label="Hentikan jawaban"
                 title="Hentikan jawaban"
                 onClick={() => activeRequest.current?.abort()}
-                className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-accent-soft text-accent-strong hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-accent/20 bg-accent-soft text-accent-strong hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <Square size={14} fill="currentColor" aria-hidden="true" />
               </button>
@@ -327,7 +335,7 @@ export function ChatWidget() {
                 type="submit"
                 aria-label="Kirim pertanyaan"
                 disabled={!chatInput.trim()}
-                className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-white hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl bg-accent text-white hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50"
               >
                 <Send size={17} aria-hidden="true" />
               </button>

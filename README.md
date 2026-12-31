@@ -2,9 +2,9 @@
 
 **Technical Test Front-End & Back-End Developer Intern**
 
-Aplikasi untuk mengelola tugas tim melalui dashboard Next.js. Pengguna dapat melihat dan mencari tugas, masuk untuk menambah, mengedit, menghapus atau mengganti status, serta memilih assignee dari daftar pengguna PostgreSQL. Bonus **AI Task Assistant** menjawab pertanyaan tentang data tugas melalui Google Gemini.
+Aplikasi untuk mengelola tugas tim melalui dashboard Next.js. Pengguna dapat melihat dan mencari tugas, masuk untuk menambah, mengedit, menghapus atau mengganti status, serta memilih assignee dari daftar pengguna PostgreSQL. **Hola**, asisten tugas TaskFlow, menjawab pertanyaan tentang data tugas melalui Google Gemini.
 
-[Menjalankan proyek](#menjalankan-proyek) · [Skenario demo](#skenario-demo) · [API dan Postman](#api-dan-postman) · [ERD](#erd) · [Bonus chatbot](#bonus-ai-task-assistant) · [Cakupan penilaian](#cakupan-penilaian)
+[Menjalankan proyek](#menjalankan-proyek) · [Tutorial tiga akun](docs/Tutorial.md) · [API dan Postman](#api-dan-postman) · [ERD](#erd) · [Bonus chatbot](#bonus-chatbot-hola) · [Cakupan penilaian](#cakupan-penilaian)
 
 ## Menjalankan proyek
 
@@ -72,10 +72,11 @@ Buka dashboard, pilih akun demo atau isi kredensial, lalu klik **Masuk**. [Dashb
 
 | Akun demo | Email | Kata sandi |
 | --- | --- | --- |
-| Anggota tim | `septian@moonlay.com` | `password123` |
+| Arka Demo | `arka-57@example.com` | `password123` |
+| Nara Demo | `nara-84@example.com` | `password123` |
 | Admin demo | `admin@moonlay.com` | `password123` |
 
-Kedua akun diautentikasi melalui API dan mendapat akses kelola tugas yang sama pada dashboard tim. Nama akun admin yang tampil setelah login adalah **Developer Moonlay**.
+Ketiga akun diautentikasi melalui API dan mendapat akses kelola tugas yang sama pada dashboard tim. Nama akun admin yang tampil setelah login adalah **Developer Moonlay**. [Tutorial login dan CRUD untuk tiap akun](docs/Tutorial.md)
 
 ### Konfigurasi environment
 
@@ -97,10 +98,10 @@ URL frontend harus mencakup akhiran `/api`. Jika frontend berjalan di host atau 
 | Langkah | Hasil yang dapat diperiksa |
 | --- | --- |
 | 1. Buka dashboard | Daftar, kartu ringkasan status, pencarian berdasarkan judul, deskripsi dan assignee, serta filter status tampil. Tamu dapat membaca tugas dan membuka chatbot. |
-| 2. Masuk dengan akun tim atau admin demo | Pengguna dapat membuat, mengedit, mengganti status, dan menghapus tugas. Sesi tetap tersedia setelah halaman dimuat ulang. |
+| 2. Masuk dengan salah satu dari tiga akun demo | Pengguna dapat membuat, mengedit, mengganti status, dan menghapus tugas. Sesi tetap tersedia setelah halaman dimuat ulang. |
 | 3. Klik **Tambah Task Baru** | Isi judul, deskripsi, status, deadline, dan pilih salah satu **Assignee**. Pilihan pengguna berasal dari `GET /api/users`. Tugas baru tampil dengan nama assignee. |
 | 4. Edit tugas dan ubah status | Ubah detail melalui formulir edit, lalu ubah status langsung dari kartu ke `Done`. Filter `Done` menampilkan tugas tersebut dan ringkasan ikut diperbarui. |
-| 5. Tanya **AI Task Assistant** | Perhatikan sumber jawaban dan teks yang muncul bertahap. Tanyakan jumlah tugas selesai sebelum dan sesudah perubahan status, lalu bandingkan jawabannya dengan daftar tugas. |
+| 5. Tanya **Hola** | Perhatikan sumber jawaban dan teks yang muncul bertahap. Tanyakan jumlah tugas selesai sebelum dan sesudah perubahan status, lalu bandingkan jawabannya dengan daftar tugas. |
 | 6. Hapus tugas demo yang dibuat | Hapus melalui tombol pada kartu dan konfirmasi. Pencarian atau pemuatan ulang memastikan tugas sudah hilang. |
 
 ## API dan Postman
@@ -161,7 +162,7 @@ newman run docs/Moonlay_API.postman_collection.json --env-var "baseUrl=http://12
 
 Relasi **satu ke banyak** menghubungkan `users.id` ke `tasks.assignee_id`. Satu pengguna bisa ditugaskan ke banyak tugas, sedangkan satu tugas memiliki paling banyak satu assignee. `assignee_id` boleh kosong untuk tugas yang belum dibagikan. Skema ORM dan definisi ERD dapat diperiksa dari sumbernya. [Model SQLAlchemy](backend/app/models.py) · [Sumber diagram DBML](docs/ERD.dbml)
 
-## Bonus AI Task Assistant
+## Bonus chatbot Hola
 
 ### Cara mengaktifkan Gemini
 
@@ -173,7 +174,7 @@ Relasi **satu ke banyak** menghubungkan `users.id` ke `tasks.assignee_id`. Satu 
    GEMINI_MODEL=gemini-3.5-flash-lite
    ```
 
-3. Mulai ulang FastAPI, buka dashboard, lalu buka widget **AI Task Assistant**. Tanyakan salah satu contoh di bawah dan lihat label sumber pada jawaban. Untuk mencoba mode lokal, kosongkan `GEMINI_API_KEY` dan mulai ulang FastAPI.
+3. Mulai ulang FastAPI, buka dashboard, lalu buka **Hola**. Asisten ini menunjukkan cara bertanya dan mengambil contoh judul assignee dari daftar tugas. Lihat label sumber pada jawaban. Untuk mencoba mode lokal, kosongkan `GEMINI_API_KEY` dan mulai ulang FastAPI. [Tutorial Hola](docs/Tutorial.md#coba-hola-di-widget-chat)
 
 ### Cara kerja
 
@@ -200,7 +201,7 @@ Hasil berikut berlaku pada hari seeding untuk database demo baru, sebelum tugas 
 | “Tampilkan semua task yang statusnya belum selesai.” | **Integrasi Endpoint CRUD Task** (`In Progress`) dan **Pengujian Fitur AI Chatbot** (`Todo`). |
 | “Berapa jumlah task yang sudah selesai?” | **1 dari 3 tugas**, yaitu **Desain Arsitektur Database**. |
 | “Tugas apa saja yang deadlinenya hari ini?” | **Integrasi Endpoint CRUD Task**, karena seeder mengatur deadline-nya ke tanggal seeding. |
-| “Siapa assignee dari task Integrasi Endpoint CRUD Task?” | **Septian Hutasoit**. Gunakan judul tugas lengkap agar mode lokal dapat mencocokkannya. |
+| “Siapa assignee dari task Integrasi Endpoint CRUD Task?” | **Arka Demo**. Gunakan judul tugas lengkap agar mode lokal dapat mencocokkannya. |
 
 Untuk menguji bahwa jawaban mengikuti data terbaru, ubah satu tugas dari `Todo` ke `Done`, lalu tanyakan kembali jumlah tugas selesai. Untuk demo deadline pada hari berikutnya, set deadline salah satu tugas ke tanggal saat pengujian.
 
@@ -248,7 +249,7 @@ flowchart LR
 | Struktur kode | Dashboard dipisah per fitur. Backend memisahkan routing, autentikasi, validasi, database, dan layanan chatbot. [Arsitektur dan struktur proyek](#arsitektur-dan-struktur-proyek) |
 | Dokumentasi API | Koleksi memuat contoh request dan response untuk setiap endpoint, termasuk alur JWT. [Postman Collection](docs/Moonlay_API.postman_collection.json) |
 | Kesesuaian ERD | Diagram menunjukkan relasi satu ke banyak melalui foreign key assignee. [ERD](#erd) |
-| Bonus chatbot | Cara mengaktifkan Gemini, model dan pustaka, fallback, serta empat pertanyaan dari instruksi. [Bonus AI Task Assistant](#bonus-ai-task-assistant) |
+| Bonus chatbot | Cara mengaktifkan Gemini, model dan pustaka, fallback, serta empat pertanyaan dari instruksi. [Bonus chatbot Hola](#bonus-chatbot-hola) |
 
 ## Verifikasi dan pemecahan masalah
 
