@@ -1,18 +1,11 @@
-import os
-from pathlib import Path
-
-from dotenv import load_dotenv
 from sqlalchemy import create_engine, event, make_url
 from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-load_dotenv(Path(__file__).with_name(".env"))
+from .config import settings
 
-database_url = os.getenv("DATABASE_URL", "").strip()
-if not database_url:
-    raise RuntimeError("Set DATABASE_URL in backend/.env or the process environment.")
 
-url = make_url(database_url)
+url = make_url(settings.database_url)
 if url.drivername in {"postgres", "postgresql"}:
     url = url.set(drivername="postgresql+psycopg2")
 

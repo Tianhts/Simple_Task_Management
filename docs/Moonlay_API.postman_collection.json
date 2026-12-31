@@ -1186,6 +1186,105 @@
               "body": "{\n  \"reply\": \"Assignee untuk task 'Validasi Postman' (#17): Reviewer Postman.\"\n}"
             }
           ]
+        },
+        {
+          "name": "Stream jawaban berdasarkan assignee",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Siapa assignee dari task {{reviewTaskTitle}}?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/chatbot/stream",
+            "description": "Menguji respons NDJSON untuk widget chatbot. Event source diikuti satu atau lebih event delta, lalu event done. Newman membaca seluruh respons setelah stream selesai."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 dan respons NDJSON', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/x-ndjson');",
+                  "});",
+                  "const events = pm.response.text().trim().split(/\\r?\\n/).map(line => JSON.parse(line));",
+                  "pm.test('Source, delta, dan done diterima sesuai urutan', function () {",
+                  "    pm.expect(events[0].type).to.equal('source');",
+                  "    pm.expect(events[0].source).to.be.oneOf(['gemini', 'local']);",
+                  "    pm.expect(events[events.length - 1].type).to.equal('done');",
+                  "    pm.expect(events.slice(1, -1).length).to.be.greaterThan(0);",
+                  "    pm.expect(events.slice(1, -1).every(event => event.type === 'delta' && typeof event.text === 'string')).to.be.true;",
+                  "});",
+                  "pm.test('Gabungan delta menjawab assignee dari data uji', function () {",
+                  "    const reply = events.slice(1, -1).map(event => event.text).join('');",
+                  "    pm.expect(reply).to.include('Reviewer Postman');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Stream mode lokal",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/x-ndjson"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Siapa assignee dari task Validasi Postman?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "http://127.0.0.1:8000/api/chatbot/stream",
+                "description": "Menguji respons NDJSON untuk widget chatbot. Event source diikuti satu atau lebih event delta, lalu event done. Newman membaca seluruh respons setelah stream selesai."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/x-ndjson"
+                }
+              ],
+              "cookie": [],
+              "body": "{\"type\": \"source\", \"source\": \"local\"}\n{\"type\": \"delta\", \"text\": \"Assignee untuk task 'Validasi Postman' (#17): Reviewer Postman.\"}\n{\"type\": \"done\"}\n"
+            }
+          ]
         }
       ]
     },

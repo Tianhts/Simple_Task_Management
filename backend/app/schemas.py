@@ -7,7 +7,7 @@ from typing_extensions import TypedDict
 
 TaskStatus = Literal["Todo", "In Progress", "Done"]
 TaskTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-AssigneeId = Annotated[int, Field(gt=0, le=2147483647)]
+AssigneeId = Annotated[int, Field(gt=0, le=2_147_483_647)]
 
 
 class UserBase(BaseModel):
