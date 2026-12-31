@@ -1,6 +1,6 @@
 # TaskFlow_Simple Task Management
 
-**Technical Test Front-End & Back-End Developer Intern**
+**Technical Test Front-End & Back-End Developer**
 
 Aplikasi untuk mengelola tugas tim melalui dashboard Next.js. Pengguna dapat melihat dan mencari tugas, masuk untuk menambah, mengedit, menghapus atau mengganti status, serta memilih assignee dari daftar pengguna PostgreSQL. **Hola**, asisten tugas TaskFlow, menjawab pertanyaan tentang data tugas melalui Google Gemini.
 
